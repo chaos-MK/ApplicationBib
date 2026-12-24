@@ -600,22 +600,23 @@ flowchart LR
     VAI --> BP[Backend Pod]
     VAI --> AM[Alertmanager Pod]
 
-    BP --> FSEC["Injected Firebase service-account credential\n/vault/secrets/firebase.json"]
+    BP --> FSEC["Injected Firebase service-account credential<br/>/vault/secrets/firebase.json"]
     FSEC --> FAS[Firebase Admin SDK]
     FAS --> FB[Firebase Authentication]
 
     BP --> DSEC["Injected PostgreSQL credentials"]
     DSEC --> DB[PostgreSQL]
 
-    AM --> ASEC["Injected Alertmanager SMTP/email credentials"]
+    AM --> ASEC["Injected SMTP/email credentials"]
     ASEC --> SMTP[SMTP / Email Service]
 
-    %% cert-manager manages the Vault Agent Injector webhook TLS certificate
     TF2[Terraform] --> CM2[cert-manager]
     CM2 --> VIC2["Vault Injector Certificate / CA"]
     VIC2 --> VITLS2["vault-agent-injector-tls Secret"]
+
     VITLS2 --> VAI
-    VAI --> MWH2[Kubernetes Mutating Webhook]
+    VIC2 --> MWH2["MutatingWebhookConfiguration<br/>CA Bundle"]
+    MWH2 --> VAI
 ```
 
 ### E. Frontend Build Configuration
