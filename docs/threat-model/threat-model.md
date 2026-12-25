@@ -570,25 +570,46 @@ flowchart TD
 ### B. Authentication Architecture
 
 ```mermaid
-flowchart LR
-    FE[React / Next.js] --> FWS[Firebase Web SDK]
+flowchart TB
+    U[User] --> NI[NGINX Ingress Controller]
+    NI --> FI[Frontend Ingress]
+    FI --> FE[React / Next.js]
+
+    FE --> FWS[Firebase Web SDK]
     FWS --> FBA[Firebase Authentication]
-    FBA -- "ID Token" --> FE
-    FE -- "Authorization: Bearer <token>" --> NGINX2[NGINX Ingress]
-    NGINX2 --> BE[Spring Boot Backend]
+    FBA -->|"Firebase ID Token"| FE
+
+    FE -->|"Authorization: Bearer Token"| BI[Backend Ingress]
+    BI --> BE[Spring Boot Backend]
+
     BE --> FAS[Firebase Admin SDK]
-    FAS -- "verifyIdToken()" --> FBA
+    FAS --> VERIFY["verifyIdToken()"]
+
+    VERIFY -->|"Valid Token"| API[Protected API Resources]
+    VERIFY -->|"Invalid / Expired Token"| DENY[401 Unauthorized]
+
+    API --> PG[(PostgreSQL)]
 ```
 
 ### C. Registration Architecture
 
 ```mermaid
-flowchart LR
-    U2[User] --> FE2[React / Next.js]
-    FE2 --> FWS2[Firebase Web SDK]
-    FWS2 --> FBA2[Firebase Authentication]
-    FE2 --> BE2[Spring Boot Backend]
-    BE2 --> PG2[(PostgreSQL)]
+flowchart TB
+    U[User] --> NI[NGINX Ingress Controller]
+    NI --> FI[Frontend Ingress]
+    FI --> FE[React / Next.js]
+
+    FE --> FWS[Firebase Web SDK]
+    FWS -->|"Create Account"| FBA[Firebase Authentication]
+    FBA -->|"Registration Result"| FE
+
+    FE -->|"Registration Data + ID Token"| BI[Backend Ingress]
+    BI --> BE[Spring Boot Backend]
+
+    BE --> FAS[Firebase Admin SDK]
+    FAS -->|"Verify ID Token"| BE
+
+    BE --> PG[(PostgreSQL)]
 ```
 
 ### D. Vault Architecture
